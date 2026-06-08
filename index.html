@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vətən Müharibəsi: Tunarın Yolu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #0d1117;
+            color: #e6edf3;
+            font-family: 'Roboto', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .title-font { font-family: 'Playfair Display', serif; }
+
+        .military-card {
+            background: linear-gradient(145deg, #161b22, #0d1117);
+            border: 1px solid #30363d;
+            transition: all 0.3s ease;
+        }
+
+        .military-card:hover {
+            border-color: #238636;
+            transform: translateY(-5px);
+        }
+
+        .paper-effect {
+            background: #f0e6d2;
+            color: #1a1a1a;
+            position: relative;
+            box-shadow: inset 0 0 100px rgba(0,0,0,0.1), 0 5px 15px rgba(0,0,0,0.5);
+        }
+
+        .btn-action {
+            background: #21262d;
+            border: 1px solid #30363d;
+            transition: all 0.2s;
+        }
+
+        .btn-action:hover {
+            background: #238636;
+            color: white;
+        }
+
+        /* Qəhrəman Tunar Vizualı */
+        .hero-portrait {
+            width: 180px;
+            height: 240px;
+            margin: 0 auto;
+            border: 4px solid #8b0000;
+            position: relative;
+            background: #222;
+            overflow: hidden;
+            border-radius: 4px;
+        }
+
+        .military-suit {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 60%;
+            background: #3e4a36; 
+            border-top: 3px solid #2d3627;
+            z-index: 2;
+        }
+
+        .shoulder-patch {
+            position: absolute;
+            width: 30px;
+            height: 15px;
+            background: linear-gradient(to bottom, #2140e5 33%, #e52121 33%, #e52121 66%, #21a021 66%);
+            top: 10px;
+            left: 5px;
+            border-radius: 2px;
+        }
+
+        .face-placeholder {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 110px;
+            background: #e0ac69;
+            border-radius: 40% 40% 50% 50%;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            text-align: center;
+            color: #4a3419;
+            font-weight: bold;
+        }
+
+        .medal {
+            position: absolute;
+            bottom: 20px;
+            right: 15px;
+            width: 20px;
+            height: 20px;
+            background: #ffd700;
+            border-radius: 50%;
+            box-shadow: 0 0 5px gold;
+            z-index: 3;
+        }
+
+        .flag-bg {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0.2;
+            background: linear-gradient(to bottom, blue 33%, red 33%, red 66%, green 66%);
+        }
+
+        .animate-fade { animation: fadeIn 1.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="game-container" class="max-w-4xl w-full">
+        <!-- Menyu -->
+        <div id="main-menu" class="text-center space-y-8">
+            <h1 class="text-7xl font-bold title-font text-white tracking-widest uppercase">TUNAR</h1>
+            <h2 class="text-xl text-green-500 font-bold">Vətən Müharibəsi: Şəhadət və Zəfər</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-10">
+                <button onclick="startStory('shusha')" class="military-card p-6 text-left hover:border-green-500">
+                    <span class="text-3xl">🏰</span>
+                    <h3 class="text-xl font-bold mt-2">Şuşa Əməliyyatı</h3>
+                    <p class="text-xs text-gray-500">Zirvəyə gedən yol Şəhadətdən keçir.</p>
+                </button>
+                <button onclick="startStory('fuzuli')" class="military-card p-6 text-left hover:border-green-500">
+                    <span class="text-3xl">🏔️</span>
+                    <h3 class="text-xl font-bold mt-2">Füzuli Hücumu</h3>
+                    <p class="text-xs text-gray-500">Düşmən səddini yaran ilk qəhrəman.</p>
+                </button>
+            </div>
+        </div>
+
+        <!-- Story -->
+        <div id="story-view" class="hidden">
+            <div class="paper-effect p-8 md:p-12 rounded-sm">
+                <div id="story-content" class="text-xl md:text-2xl leading-relaxed mb-10 text-zinc-900 font-medium"></div>
+                <div id="choices-container" class="space-y-3"></div>
+            </div>
+        </div>
+
+        <!-- Qəhrəmanlıq Finalı -->
+        <div id="end-screen" class="hidden text-center space-y-6 animate-fade">
+            <!-- Əsgər Formasında Tunar Vizualı -->
+            <div class="hero-portrait mb-4">
+                <div class="flag-bg"></div>
+                <div class="face-placeholder">
+                    TUNAR<br>(Şəkil əsasında)
+                </div>
+                <div class="military-suit">
+                    <div class="shoulder-patch"></div>
+                    <div class="medal"></div>
+                </div>
+            </div>
+
+            <h2 id="end-title" class="text-5xl font-bold text-red-600 title-font uppercase">ƏBƏDİYYƏTƏ QOVUŞDU</h2>
+            <div class="w-full max-w-lg mx-auto bg-zinc-900 p-6 rounded border-l-4 border-red-700">
+                <p id="end-text" class="text-lg text-gray-300 italic"></p>
+            </div>
+            
+            <div class="pt-6">
+                <p class="text-green-500 font-bold mb-4">"Şəhidlər ölməz, Vətən bölünməz!"</p>
+                <button onclick="location.reload()" class="px-8 py-3 bg-zinc-800 border border-zinc-600 text-white font-bold hover:bg-white hover:text-black transition-all">Yenidən Başla</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const storyNodes = {
+            shusha: {
+                start: {
+                    text: "Noyabrın 7-si. Şuşa ətrafında duman hər yeri bürüyüb. Tunarın qrupu qayalıqlarla sızaraq qalaya yaxınlaşır. Qəfil düşmən postu görünür. Tunar nə etsin?",
+                    choices: [
+                        { text: "Özünü sipər edərək postu susdur.", next: "hero_death" },
+                        { text: "Dəstək gözlə və cinahdan vur.", next: "shusha_victory" }
+                    ]
+                },
+                hero_death: {
+                    text: "Tunar irəli atıldı! O, təkbaşına düşmən pulemyotunu susdurdu, lakin ağır yaralandı. Şuşanın azadlığını görə bilməsə də, yolu açdı.",
+                    isEnd: true,
+                    title: "ŞƏHİD TUNAR",
+                    finalText: "Tunar öz canı bahasına Şuşa qalasının qapısını açdı. Fotoşəkildəki o gülərüz uşaq, artıq Azərbaycanın ən şanlı qəhrəmanlarından biridir. O, əbədi olaraq hərbi formada qəlbimizdə yaşayacak."
+                },
+                shusha_victory: {
+                    text: "Qələbə! Şuşa azad edildi. Tunar sağ-salamat qalaya bayraq sancdı.",
+                    isEnd: true,
+                    title: "QALİB TUNAR",
+                    finalText: "Tunar sağ qaldı və Zəfər paradında ən ön sıralarda addımladı."
+                }
+            },
+            fuzuli: {
+                start: {
+                    text: "Füzulidə düşmən minaları yolu kəsib. Tunarın taboru mühasirəyə düşmək üzrədir.",
+                    choices: [
+                        { text: "Mina sahəsini özün təmizləyərək yol aç.", next: "hero_death" },
+                        { text: "Geri çəkilib başqa yol axtar.", next: "fuzuli_wait" }
+                    ]
+                },
+                fuzuli_wait: {
+                    text: "Tunar digər bölmələrlə koordinasiyalı şəkildə hərəkət edərək mövqeyini qorudu.",
+                    isEnd: true,
+                    title: "ZƏFƏR",
+                    finalText: "Füzuli azad olundu və Tunar döyüşü uğurla tamamladı."
+                }
+            }
+        };
+
+        function startStory(campaign) {
+            document.getElementById('main-menu').classList.add('hidden');
+            document.getElementById('story-view').classList.remove('hidden');
+            renderNode(campaign, 'start');
+        }
+
+        function renderNode(campaign, nodeKey) {
+            const node = storyNodes[campaign][nodeKey];
+            const content = document.getElementById('story-content');
+            const choices = document.getElementById('choices-container');
+
+            content.innerText = node.text;
+            choices.innerHTML = "";
+
+            if (node.isEnd) {
+                setTimeout(() => showEnd(node), 3000);
+            } else {
+                node.choices.forEach(c => {
+                    const btn = document.createElement('button');
+                    btn.className = "w-full text-left p-4 btn-action rounded font-bold uppercase text-sm tracking-widest flex justify-between";
+                    btn.innerHTML = `<span>${c.text}</span> <span>→</span>`;
+                    btn.onclick = () => renderNode(campaign, c.next);
+                    choices.appendChild(btn);
+                });
+            }
+        }
+
+        function showEnd(node) {
+            document.getElementById('story-view').classList.add('hidden');
+            document.getElementById('end-screen').classList.remove('hidden');
+            document.getElementById('end-title').innerText = node.title;
+            document.getElementById('end-text').innerText = node.finalText;
+        }
+    </script>
+</body>
+</html>
+
